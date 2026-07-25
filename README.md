@@ -3,7 +3,7 @@
 A website that strangers build by opening pull requests. People fork this repo, add
 something, and if it's good it gets merged and the site rebuilds itself.
 
-**Live: <https://slatesource.com/@steph/group-project>**
+**Live: <https://slatesource.com/@steph/the-internet-s-group-project>**
 
 ## How to get on it
 
