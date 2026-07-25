@@ -1,0 +1,366 @@
+name: validate
+
+# This runs on `pull_request` — NOT `pull_request_target`, ever.
+#
+# `pull_request_target` would run this workflow with write access to this repo while
+# checking out code from a stranger's fork. Since anyone on the internet can open a PR
+# here, that would hand repo write access to anyone on the internet. Do not change it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          # Check out the PR's own head commit, not the merge commit GitHub builds.
+          # The merge commit doesn't exist when a PR has conflicts, so checking out
+          # the head is what lets a conflicted PR still get validated normally.
+          # Merge conflicts are the maintainer's job. This workflow never fails for one.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Work out what changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # Make sure we actually have the base commit locally.
+          git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null \
+            || git fetch --no-tags --depth=200 origin "$BASE_SHA" 2>/dev/null \
+            || true
+
+          if MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2>/dev/null); then
+            echo "Comparing against merge base $MERGE_BASE"
+          else
+            MERGE_BASE="$BASE_SHA"
+            echo "No merge base found; comparing against $BASE_SHA"
+          fi
+
+          echo "MERGE_BASE=$MERGE_BASE" >> "$GITHUB_ENV"
+
+          # <status>\t<path> for every file this PR touches.
+          git diff --name-status --no-renames "$MERGE_BASE" "$HEAD_SHA" \
+            > "$RUNNER_TEMP/changed.tsv"
+
+          # Just the paths that exist at the head (added or modified).
+          awk -F'\t' '$1=="A" || $1=="M" { print $2 }' "$RUNNER_TEMP/changed.tsv" \
+            > "$RUNNER_TEMP/present.txt"
+
+          : > "$RUNNER_TEMP/errors.txt"
+
+          echo "Files changed in this PR:"
+          cat "$RUNNER_TEMP/changed.tsv"
+
+
+      - name: Everything you changed must live in pages/ or assets/
+        run: |
+          set -euo pipefail
+
+          while IFS=$'\t' read -r status path; do
+            [ -n "${path:-}" ] || continue
+            case "$path" in
+              pages/*|assets/*) ;;
+              *)
+                {
+                  echo "This PR changes a file that contributors aren't meant to touch:"
+                  echo ""
+                  echo "    $path"
+                  echo ""
+                  echo "How to fix it yourself: revert that file, then push again."
+                  echo ""
+                  echo "    git checkout origin/main -- \"$path\""
+                  echo "    git commit -m 'revert unrelated file'"
+                  echo "    git push"
+                  echo ""
+                  echo "Contributions go in exactly two places:"
+                  echo "  - pages/    the front page is pages/home.chext — append chips at"
+                  echo "              the bottom. Or edit another page, or add a new one at"
+                  echo "              pages/your-page.chext"
+                  echo "  - assets/   images your chips reference"
+                  echo ""
+                  echo "If you genuinely think a file outside those needs changing —"
+                  echo "a typo in the README, a broken rule in CONTRIBUTING — you're"
+                  echo "probably right, but open an issue instead and I'll do it."
+                } >> "$RUNNER_TEMP/errors.txt"
+                echo "" >> "$RUNNER_TEMP/errors.txt"
+                ;;
+            esac
+          done < "$RUNNER_TEMP/changed.tsv"
+
+      - name: New page filenames must be lowercase slugs
+        run: |
+          set -euo pipefail
+
+          # Only checks files this PR *adds*, so nobody inherits somebody else's
+          # badly-named page.
+          awk -F'\t' '$1=="A" { print $2 }' "$RUNNER_TEMP/changed.tsv" \
+          | while read -r path; do
+              case "$path" in
+                pages/*) ;;
+                *) continue ;;
+              esac
+
+              base="${path#pages/}"
+
+              # Dotfiles (.gitkeep and friends) aren't pages — leave them alone.
+              case "$base" in .*) continue ;; esac
+
+              if ! printf '%s' "$base" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*\.chext$'; then
+                suggested=$(printf '%s' "${base%.*}" \
+                  | tr '[:upper:]' '[:lower:]' \
+                  | tr -c 'a-z0-9' '-' \
+                  | sed -e 's/-\{2,\}/-/g' -e 's/^-//' -e 's/-$//')
+                {
+                  echo "This new page has a filename the site can't turn into a URL:"
+                  echo ""
+                  echo "    $path"
+                  echo ""
+                  echo "The filename becomes the page's web address, so it can only"
+                  echo "contain lowercase letters, numbers and hyphens, and must end"
+                  echo "in .chext. No spaces, no capitals, no underscores, no accents."
+                  echo ""
+                  echo "How to fix it yourself — rename the file and push again:"
+                  echo ""
+                  echo "    git mv \"$path\" \"pages/${suggested}.chext\""
+                  echo "    git commit -m 'rename page'"
+                  echo "    git push"
+                  echo ""
+                  echo "Nothing else to do — pages are listed on the site automatically."
+                } >> "$RUNNER_TEMP/errors.txt"
+                echo "" >> "$RUNNER_TEMP/errors.txt"
+              fi
+            done
+
+      - name: Images in assets/ must be under 500KB
+        run: |
+          set -euo pipefail
+
+          LIMIT=512000  # 500KB
+
+          # `|| true` because a PR that adds no images is completely normal, and a
+          # grep with no matches exits 1, which would otherwise fail the whole job.
+          { grep -E '^assets/.*\.(jpg|jpeg|png|gif|webp|avif|svg)$' "$RUNNER_TEMP/present.txt" || true; } \
+          | while read -r path; do
+              [ -f "$path" ] || continue
+              size=$(wc -c < "$path" | tr -d ' ')
+              if [ "$size" -gt "$LIMIT" ]; then
+                human=$(( size / 1024 ))
+                {
+                  echo "This image is too big:"
+                  echo ""
+                  echo "    $path — ${human}KB (the limit is 500KB)"
+                  echo ""
+                  echo "Big images make the page slow for everyone, and nobody can tell"
+                  echo "the difference on a screen."
+                  echo ""
+                  echo "How to fix it yourself: shrink it and push again. Any of these work —"
+                  echo "  - macOS: open in Preview, Tools > Adjust Size, set width to 1600px,"
+                  echo "    then File > Export with quality around 70%"
+                  echo "  - Windows: open in Photos, Resize, choose a smaller size"
+                  echo "  - Anywhere: https://squoosh.app (runs in your browser, nothing uploaded)"
+                  echo ""
+                  echo "1600px wide at ~70% quality is plenty and lands well under the limit."
+                } >> "$RUNNER_TEMP/errors.txt"
+                echo "" >> "$RUNNER_TEMP/errors.txt"
+              fi
+            done
+
+      - name: Check the .chext files
+        run: |
+          set -euo pipefail
+
+          # Every chip type the site knows how to render.
+          # If you're adding a chip type that Slatesource supports and it's missing
+          # here, add it to this list in the same PR.
+          VALID_TYPES="INFO LINK NOTE TASK QUOTE IMAGE GALLERY COUNTER CHECKLIST PATH
+                       MOMENT DURATION SOCIALS CONTACT PROFILE NOW POLL COUNTDOWN MAP
+                       JOURNEY TIMELINE PORTFOLIO STATS"
+
+          # `|| true` because a PR that only adds an image touches no .chext files,
+          # and a grep with no matches exits 1, which would otherwise fail the job.
+          { grep -E '\.chext$' "$RUNNER_TEMP/present.txt" || true; } \
+          | while read -r path; do
+              [ -f "$path" ] || continue
+
+              # --- empty file / no chips at all ---------------------------------
+              # A chip marker is a line that starts with a colon. Comment lines (//)
+              # and blank lines don't count as content.
+              if ! grep -Eq '^[[:space:]]*:[A-Za-z]' "$path"; then
+                {
+                  echo "This file has no chips in it:"
+                  echo ""
+                  echo "    $path"
+                  echo ""
+                  echo "A .chext file is a stack of chips, and a chip starts with a line"
+                  echo "containing only a type marker like :NOTE or :INFO. Without one,"
+                  echo "there's nothing for the site to render."
+                  echo ""
+                  echo "How to fix it yourself: put something like this in the file,"
+                  echo "then push again."
+                  echo ""
+                  echo "    :NOTE"
+                  echo "    Hello from <your name>"
+                  echo "    This is the thing I wanted to say."
+                  echo ""
+                  echo "The format is explained in full in CONTRIBUTING.md."
+                } >> "$RUNNER_TEMP/errors.txt"
+                echo "" >> "$RUNNER_TEMP/errors.txt"
+                continue
+              fi
+
+              # --- unknown chip types -------------------------------------------
+              grep -nE '^[[:space:]]*:[A-Za-z]' "$path" \
+              | while IFS=: read -r lineno rest; do
+                  type=$(printf '%s' "$rest" \
+                    | sed -e 's/^[[:space:]]*://' -e 's/[^A-Za-z0-9_].*$//')
+                  [ -n "$type" ] || continue
+
+                  upper=$(printf '%s' "$type" | tr '[:lower:]' '[:upper:]')
+                  known=no
+                  for valid in $VALID_TYPES; do
+                    if [ "$upper" = "$valid" ]; then known=yes; break; fi
+                  done
+
+                  if [ "$known" = no ]; then
+                    {
+                      echo "Unknown chip type \":$type\""
+                      echo ""
+                      echo "    $path, line $lineno"
+                      echo ""
+                      echo "The site doesn't have a chip called \"$type\", so it wouldn't"
+                      echo "know what to draw. Chip types are uppercase and must be one of:"
+                      echo ""
+                      printf '%s\n' $VALID_TYPES | paste -sd' ' - | fold -s -w 66 \
+                        | sed 's/^/    /'
+                      echo ""
+                      echo "How to fix it yourself: change line $lineno to one of the types"
+                      echo "above and push again. :NOTE is the safe general-purpose one."
+                      echo ""
+                      echo "If you didn't mean to start a chip there — if this is just a"
+                      echo "sentence that happens to begin with a colon — reword it so the"
+                      echo "line doesn't start with \":\"."
+                      echo ""
+                      echo "Chip reference: https://slatesource.com/chips/chext"
+                    } >> "$RUNNER_TEMP/errors.txt"
+                    echo "" >> "$RUNNER_TEMP/errors.txt"
+                  fi
+                done
+            done
+
+      # ---------------------------------------------------------------------------
+      # REPORT ONLY. This never fails the job. It exists so the maintainer can see
+      # at a glance what a PR deleted, without reading the whole diff.
+      # ---------------------------------------------------------------------------
+      - name: Report lines removed from existing pages
+        if: always()
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -uo pipefail
+
+          MERGE_BASE="${MERGE_BASE:-}"
+          if [ ! -f "$RUNNER_TEMP/changed.tsv" ] || [ -z "$MERGE_BASE" ]; then
+            echo "Nothing to report — the diff step didn't complete."
+            exit 0
+          fi
+
+          found=no
+
+          while IFS=$'\t' read -r status path; do
+            [ -n "${path:-}" ] || continue
+            case "$path" in *.chext) ;; *) continue ;; esac
+            case "$status" in M|D) ;; *) continue ;; esac
+
+            # Removal lines in a diff start with "-". The "---" header line doesn't
+            # count, so it's filtered out before the leading "-" is stripped.
+            removed=$(git diff --unified=0 "$MERGE_BASE" "$HEAD_SHA" -- "$path" \
+              | grep '^-' | grep -v '^---' | sed 's/^-//' || true)
+
+            # Ignore diffs that only removed blank lines.
+            if [ -n "$(printf '%s' "$removed" | tr -d '[:space:]')" ]; then
+              if [ "$found" = no ]; then
+                {
+                  echo "## Lines removed by this PR"
+                  echo ""
+                  echo "Not a failure — this is here so the maintainer can eyeball what"
+                  echo "the PR deleted before merging. Contributors: nothing to do."
+                  echo ""
+                } >> "$GITHUB_STEP_SUMMARY"
+                found=yes
+              fi
+
+              {
+                echo "**removed from \`$path\`:**"
+                echo ""
+                echo '```'
+                printf '%s\n' "$removed"
+                echo '```'
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < "$RUNNER_TEMP/changed.tsv"
+
+          if [ "$found" = no ]; then
+            echo "No lines were removed from existing .chext files. Purely additive PR."
+          fi
+
+          exit 0
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -uo pipefail
+
+          if [ ! -f "$RUNNER_TEMP/errors.txt" ]; then
+            echo "Checks didn't run to completion — see the failing step above."
+            exit 1
+          fi
+
+          if [ ! -s "$RUNNER_TEMP/errors.txt" ]; then
+            echo "All checks passed."
+            {
+              echo ""
+              echo "## Checks passed"
+              echo ""
+              echo "Nothing to fix. A human reads it from here."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "=============================================================="
+          echo " This PR needs a small fix. Details below."
+          echo "=============================================================="
+          echo ""
+          cat "$RUNNER_TEMP/errors.txt"
+          echo "=============================================================="
+          echo " Push a new commit to your branch and these checks re-run."
+          echo ""
+          echo " If GitHub is ALSO showing a merge conflict on this PR: ignore"
+          echo " that. It is not your problem and it is not what failed here."
+          echo " The maintainer resolves conflicts at merge time. Never rebase."
+          echo "=============================================================="
+
+          {
+            echo ""
+            echo "## This PR needs a small fix"
+            echo ""
+            echo '```'
+            cat "$RUNNER_TEMP/errors.txt"
+            echo '```'
+            echo ""
+            echo "Push a new commit to your branch and these checks re-run."
+            echo ""
+            echo "If GitHub is **also** showing a merge conflict: ignore it. That's not"
+            echo "what failed here, and resolving it is the maintainer's job. Never rebase."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit 1

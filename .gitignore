@@ -1,0 +1,5 @@
+# Editor and tooling noise — not part of the site.
+.idea/
+.claude/
+.vscode/
+.DS_Store

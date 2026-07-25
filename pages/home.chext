@@ -1,0 +1,49 @@
+// pages/home.chext — the front door of The Internet's Group Project.
+//
+// The chips below are the site's own front matter. Everything under the
+// OPEN SECTION line belongs to whoever turns up.
+//
+// New here? Read CONTRIBUTING.md. It takes two minutes and it's the whole deal.
+
+:INFO [align:center, theme:dark]
+The Internet's Group Project
+A website with no team. People find this repo, add a chip or a new page, and open a \
+pull request. The good ones get merged, and the site rebuilds itself.
+You don't need permission, an account, or an invitation. You need an idea and \
+about ten minutes.
+
+Scroll to the bottom. Add yourself.
+
+:LINK .half
+https://github.com/StephaneB1/group-project/blob/main/CONTRIBUTING.md
+Start Here
+|
+:LINK .half
+https://slatesource.com/chips/chext
+The chext format
+
+// ---------------------------------------------------------------------------
+// OPEN SECTION — append your chips below this line.
+//
+// Don't delete what other people have added. Building on someone else's chip,
+// fixing it, or arguing with it in a chip of your own is all welcome. Wiping
+// it isn't.
+//
+// A quick tour of the syntax, commented out so none of it renders. Copy the
+// shape, uncomment it, change the words:
+//
+//   :NOTE                        <- a line that is only :TYPE starts a chip
+//   Hello from <your name>       <- line 0, usually the title
+//   What I wanted to say. \      <- a trailing \ joins the next line onto it
+//   It carries on right here.
+//
+//   :QUOTE .half [align:center]  <- .half = half width, [key:value] = options
+//   Something worth quoting.
+//   |                            <- a bare | connects this chip to the next,
+//   :NOTE .half
+//   And this one sits beside it.
+//
+// Full reference: https://slatesource.com/chips/chext
+// ---------------------------------------------------------------------------
+
+// Append below as you wish.
