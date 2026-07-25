@@ -1,0 +1,23 @@
+// pages/example-page.chext — an example page, here to show what "add a new
+// page" looks like as a pull request. Nothing else in the repo was touched
+// to put this on the site.
+
+:INFO
+An example page
+Any .chext file dropped into pages/ becomes a page on the site once it's \
+merged. There's no index to update and nothing to register — the filename \
+is the URL, which is why it has to be a lowercase slug.
+
+:NOTE.half
+Line 0 is the title
+Every line under a :TYPE marker belongs to that chip, until the next marker \
+starts a new one.
+|
+:NOTE.half
+A bare | joins two chips
+Two .half chips connected by a | sit side by side, the way these two do.
+
+:LINK
+https://github.com/StephaneB1/group-project/blob/main/CONTRIBUTING.md
+How contributing works
+Clone the repo, change something, open a pull request. That's the whole process.
