@@ -47,3 +47,8 @@ The chext format
 // ---------------------------------------------------------------------------
 
 // Append below as you wish.
+
+:SHOUT
+Example — this chip is broken on purpose
+There is no SHOUT chip, so the validate workflow fails this pull request \
+and prints the list of types that do exist, plus how to fix it.
