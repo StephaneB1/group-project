@@ -47,3 +47,8 @@ The chext format
 // ---------------------------------------------------------------------------
 
 // Append below as you wish.
+
+:NOTE
+Example — a chip added by pull request
+This is what one contribution looks like: one chip, appended at the bottom, \
+nothing else touched. The checks pass, and a human reads it from there.
