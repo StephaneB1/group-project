@@ -23,6 +23,10 @@ Your change can be any of these:
 - **Edit or add to an existing page in `pages/`.** Fix something, extend something,
   add your entry to somebody's list. Building on other people's work is the point.
 - **Create a new page** at `pages/<something>.chext`. Whatever you want it to be.
+- **Change the site's thumbnail** — the image that shows up when the site gets shared as
+  a link. It's `assets/cover.jpg`. Replace that file, keeping the filename exactly as it
+  is: the site looks the thumbnail up by name, and the file that does the looking up isn't
+  one you can edit in a PR, so `cover.png` or `my-cover.jpg` won't get picked up.
 
 New pages show up on the site by themselves. Drop a correctly-formatted `.chext` file
 in `pages/` and it gets listed automatically once it's merged — you don't need to
@@ -156,6 +160,12 @@ own in `pages/` and use all the room you want.
 `assets/cover.jpg` or a URL). Under 500KB. They must be yours — your photo, your
 drawing, something you have the right to publish. No stock photos you found, no
 reverse image search results.
+
+**The thumbnail is the one thing you're meant to replace rather than add to.** Everything
+else here is additive, but there's only one `assets/cover.jpg` and swapping it out is how
+you change it. Same rules as any other image — yours, under 500KB. Make it something worth
+looking at, because it's the first thing anyone sees of this place. If I like the one
+that's there more than yours, I'll say so and close it, and that's not a judgement on you.
 
 **Filenames** for new pages are lowercase slugs: letters, numbers and hyphens only.
 `what-i-collect.chext`, not `What I Collect.chext`. The filename becomes the page's URL.
