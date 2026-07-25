@@ -1,0 +1,131 @@
+// pages/the-last-biscuit-problem.chext
+//
+// An example page, and a joke. It's here to show that a page in this repo can
+// be as long as you want and about anything you want, including a subject that
+// does not deserve this much attention.
+//
+// There is no Institute. There is no forty years of research. Don't cite it.
+
+:INFO [align:center]
+The Last Biscuit Problem
+The central unsolved question in domestic ethics: who may take the final \
+biscuit from a shared tin, under what conditions, and at what cost to \
+themselves.
+Forty years of study have produced no consensus. This page does not produce \
+one either. It is offered in the hope that someone else will have a go.
+
+:NOTE
+I. Statement of the problem
+A tin is shared. A tin depletes. At some point the tin holds exactly one \
+biscuit, and from that moment it is no longer a supply of biscuits. It is a \
+test of character with a biscuit in it.
+Note that scarcity is not the issue. Nobody in this scenario is hungry, and \
+more biscuits can be bought for very little money by anyone who can be \
+bothered. The difficulty is narrower and worse: the last biscuit is the only \
+one whose removal is observed.
+
+:QUOTE
+He who takes the last biscuit takes also the silence that follows.
+Attributed, probably wrongly, to a man in an office in Slough
+
+:NOTE
+II. Why the obvious answers fail
+First-come-first-served collapses immediately. It rewards proximity to the \
+kitchen, which is a fact about desk allocation and not a moral quality.
+Equal division fails on physical grounds. A biscuit divided is two pieces of \
+a biscuit, and the person who takes the larger piece has simply relocated the \
+problem into a smaller and more embarrassing form.
+Leaving it fails hardest of all, and is the most popular. Everyone agrees not \
+to take it, the tin is closed, and eleven days later somebody throws away a \
+biscuit that nobody enjoyed in order to protect a harmony that nobody tested.
+
+:COUNTER.half
+11
+Median days a last biscuit survives once identified as the last biscuit
+|
+:COUNTER.half
+0
+Recorded instances of anyone enjoying it
+
+:NOTE
+III. The Announcement Manoeuvre
+There is one widely practised strategy and it is worth examining because it \
+almost works.
+The taker announces the intention out loud. "Is anyone having this?" The \
+question is asked into an open-plan room at a volume calculated to be heard \
+by nobody in particular, so that consent may be inferred from the silence of \
+people who were not listening.
+This converts a private act into a public procedure, which feels like ethics \
+and is in fact only paperwork. The biscuit is still gone. The announcement \
+has merely produced a record.
+
+:QUOTE
+Asking permission of a room is not asking permission. It is asking the \
+furniture.
+
+:NOTE
+IV. The inversion nobody wants to look at
+Consider the possibility that the tin does not want to be emptied.
+A tin containing one biscuit is a tin that is still, technically, a tin of \
+biscuits. It occupies the same shelf, carries the same promise and requires \
+the same nothing of anyone. The moment it is emptied it becomes a container \
+that somebody has to wash, store, or admit to having finished.
+On this reading the last biscuit is not a prize being guarded. It is a \
+maintenance task being deferred, and the person who eats it is not the \
+greedy one. They are the only one doing any work.
+
+:CHECKLIST
+Conditions under which the last biscuit may be taken without incurring debt
+[x] You bought the biscuits
+[x] You are the only person in the building
+[x] The biscuit is broken, and was broken before you got there
+[x] It is past six o'clock on a Friday
+[ ] You asked the room and the room said nothing
+[ ] You intend to buy more, at some point, in principle
+[ ] You have decided that the rules do not apply to you personally
+[ ] It is the second-to-last biscuit and you are planning ahead
+
+:NOTE
+V. On the second-to-last biscuit
+Very little attention has been paid to the biscuit immediately preceding the \
+last, and this is an oversight, because taking it is the genuinely decisive \
+act. The person who takes the second-to-last biscuit creates the last biscuit. \
+They manufacture the entire dilemma and then walk away from it with a biscuit, \
+and no blame attaches to them at all.
+This is the only known position in the problem that is both profitable and \
+above reproach. It is astonishing that anyone still takes the last one.
+
+:TASK [label:open, labelColor:amber, status:unresolved]
+Formalise the second-to-last biscuit as the actual point of moral interest
+Nobody has done this. The literature keeps looking at the end of the tin \
+because that is where the drama is, and the drama is a decoy.
+
+:DURATION
+2026-07-24T16:12
+2026-07-25T09:04
+The longest continuous standoff recorded in this study. Two people, one \
+biscuit, one kitchen, seventeen hours, and a cleaner who resolved it at nine \
+the following morning without being told there was anything to resolve.
+
+:NOTE
+VI. Conclusion
+There isn't one.
+Every proposed rule either rewards someone for where they sit, converts the \
+biscuit into an accounting exercise, or ends with the biscuit in the bin. The \
+problem is stable under all known solutions, which in most fields would be \
+taken as evidence that the question is badly formed, and in this one has been \
+taken as evidence that we should keep going.
+What can be said is this. The tin is not really about the biscuit. It is a \
+very small, very cheap instrument for finding out what people do when they \
+think the cost of being seen is higher than the cost of going without. Most \
+people go without. They are not being generous. They are being watched.
+
+:NOW
+Still unresolved. The tin is in the kitchen if you want to look at it.
+
+:LINK
+https://github.com/StephaneB1/group-project/blob/main/CONTRIBUTING.md
+Disagree with any of this?
+Then say so. Add a page of your own arguing the opposite, or a chip under this \
+one taking it apart. That's what the repo is for, and it's a better use of it \
+than agreeing with me.
