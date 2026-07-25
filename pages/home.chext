@@ -47,3 +47,12 @@ The chext format
 // ---------------------------------------------------------------------------
 
 // Append below as you wish.
+
+:IMAGE
+tequila.JPG
+|
+:INFO
+Tequila welcomes you
+A stick, a pine wood, and a dog who has worked out which of the three \
+matters most.
+Every front door should have somebody standing at it. This one has Tequila.
